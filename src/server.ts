@@ -4,11 +4,14 @@ import cors from 'cors'
 import morgan from 'morgan'
 import helmet from 'helmet'
 import { prisma } from "./lib/prisma.ts"
+import type { Request, Response, NextFunction } from "express";
+import fleet from "./routes/fleet.ts"
 
 const app = express();
 
 const PORT = process.env.PORT || 8000;
 
+// Middleware
 app.use(helmet());
 app.use(cors({
     origin: "http://localhost:5173"
@@ -32,6 +35,30 @@ app.get("/health", async (req, res) => {
     }
 })
 
+app.use((
+    err: { status?: number; message?: string },
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    console.error(err);
+
+    const status = err.status || 500;
+
+    return res.status(status).json({
+        success: false,
+        message: status >= 500
+            ? "Internal server error"
+            : err.message || "Invalid request"
+    });
+});
+
+//Routes
+app.use("/api/fleet", fleet)
 
 app.listen(PORT, () => {
     console.log(`Server is running at http://localhost:${PORT} `);
