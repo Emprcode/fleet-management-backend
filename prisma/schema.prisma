@@ -1,0 +1,31 @@
+generator client {
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model Car {
+    id        String   @id @default(uuid())
+    name      String
+    plate     String
+    photo     String?
+    rentals   Rental[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Rental {
+    id        String    @id @default(uuid())
+    renter    String
+    startDate DateTime  @default(now())
+    dueDate   DateTime
+    endDate   DateTime?
+
+    carId String
+    car   Car    @relation(fields: [carId], references: [id])
+
+    @@index([carId])
+}
