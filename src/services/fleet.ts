@@ -3,9 +3,8 @@ import type { CreateFleetInput } from "../types/car.types.ts"
 
 export const getAllfleet = async () => {
     return prisma.car.findMany({
-        orderBy: {
-            createdAt: "desc"
-        }
+        orderBy: { createdAt: "desc" },
+        include: { rentals: true },
     })
 }
 
