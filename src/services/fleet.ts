@@ -14,3 +14,11 @@ export const createFleet = async (data: CreateFleetInput) => {
         data
     })
 }
+
+export const updateFleet = (id: string, data: CreateFleetInput) => {
+    return prisma.car.update({ where: { id }, data });
+};
+
+export const deleteFleet = (id: string) => {
+    return prisma.car.delete({ where: { id }, select: { id: true } });
+};

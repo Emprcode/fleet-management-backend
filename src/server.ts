@@ -16,6 +16,7 @@ app.use(helmet());
 app.use(cors({
     origin: "http://localhost:5173"
 }));
+app.use("/api/fleet", express.json({ limit: "450kb" }));
 app.use(express.json());
 app.use(morgan("dev"));
 
@@ -34,6 +35,8 @@ app.get("/health", async (req, res) => {
         })
     }
 })
+
+app.use("/api/fleet", fleet)
 
 app.use((
     err: { status?: number; message?: string },
@@ -56,9 +59,6 @@ app.use((
             : err.message || "Invalid request"
     });
 });
-
-//Routes
-app.use("/api/fleet", fleet)
 
 app.listen(PORT, () => {
     console.log(`Server is running at http://localhost:${PORT} `);
