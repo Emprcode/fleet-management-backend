@@ -21,7 +21,7 @@ model Rental {
     id        String    @id @default(uuid())
     renter    String
     startDate DateTime  @default(now())
-    dueDate   DateTime
+    dueDate   DateTime?
     endDate   DateTime?
 
     carId String

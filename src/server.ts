@@ -5,6 +5,7 @@ import morgan from 'morgan'
 import helmet from 'helmet'
 import { prisma } from "./lib/prisma.ts"
 import type { Request, Response, NextFunction } from "express";
+import rentals from "./routes/rentals.ts"
 import fleet from "./routes/fleet.ts"
 
 const app = express();
@@ -37,6 +38,7 @@ app.get("/health", async (req, res) => {
 })
 
 app.use("/api/fleet", fleet)
+app.use("/api/rentals", rentals)
 
 app.use((
     err: { status?: number; message?: string },
@@ -46,6 +48,12 @@ app.use((
 ) => {
     if (res.headersSent) {
         return next(err);
+    }
+
+    if (req.path.startsWith("/api/rentals") && "code" in err) {
+        if (err.code === "P2002") return res.status(409).json({ message: "Car is already rented." });
+        if (err.code === "P2003") return res.status(404).json({ message: "Car not found." });
+        if (err.code === "P2025") return res.status(409).json({ message: "Rental is no longer active." });
     }
 
     console.error(err);
@@ -60,6 +68,6 @@ app.use((
     });
 });
 
-app.listen(PORT, () => {
+export const server = app.listen(PORT, () => {
     console.log(`Server is running at http://localhost:${PORT} `);
 })
